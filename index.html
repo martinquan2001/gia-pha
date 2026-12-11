@@ -388,7 +388,7 @@ dialog.prd{width:min(900px,calc(100vw - 24px))}
 
 <section class="band" id="duyet" hidden>
  <div class="wrap">
-  <div class="tools" style="justify-content:space-between"><h2 id="qh"></h2><button class="btn" id="signOut" data-i="signout"></button></div>
+  <div class="tools" style="justify-content:space-between"><h2 id="qh"></h2><span class="acts" style="margin:0"><button class="btn" id="admMgr" data-i="admMgr"></button><button class="btn" id="signOut" data-i="signout"></button></span></div>
   <p class="muted" id="adminNote"></p>
   <div class="acts" style="margin:0 0 16px"><button class="btn" id="aiTrain" data-i="aiTrain"></button></div>
   <p class="muted aistat" id="aiStat"></p>
@@ -745,6 +745,22 @@ const ROOTS=[['b1','Nguyễn Bặc',1],['b11','Nguyễn Trãi',11],['b18','Nguy�
 let L='vi';
 try{const s=localStorage.getItem('gp-lang');if(s==='en'||s==='vi')L=s}catch(_){}
 const t=k=>T[L][k]??T.vi[k];
+Object.assign(T.vi,{loginName:'Tên đăng nhập',admMgr:'👥 Người quản lý',loginId:'Tên đăng nhập hoặc email',remember:'Ghi nhớ đăng nhập trên máy này',
+admH:'Người quản lý',admP:'Người quản lý được duyệt ảnh và thông tin, và sửa trực tiếp. Bà con khác không cần tài khoản.',admMe:'bạn',admReset:'Đặt lại mật khẩu',admDel:'Bỏ quyền',admDelSure:'Bấm lần nữa để bỏ',
+admAddH:'Thêm người quản lý',admName:'Tên hiển thị',admNameEx:'vd: Chú Tom',admPass:'Mật khẩu (đã tạo sẵn, có thể đổi)',admPassHint:'Ít nhất 8 ký tự. Người đó có thể tự đổi mật khẩu sau khi đăng nhập.',admAdd:'Thêm người quản lý',
+admSend:'Gửi thông tin này cho người đó (chỉ hiện một lần):',admCopy:'Sao chép',admCopied:'Đã sao chép ✓',
+admMsg:(n,url,u,pw)=>`${n} ơi, đây là tài khoản quản lý trang Gia phả Nguyễn Hữu:\nTrang: ${url}\n(Kéo xuống cuối trang, bấm "Quản lý")\nTên đăng nhập: ${u}`+(pw?`\nMật khẩu: ${pw}`:'\nMật khẩu: dùng mật khẩu hiện có của email này'),
+admMyPw:'Đổi mật khẩu của tôi',admNewPw:'Mật khẩu mới',admMyPwBtn:'Đổi mật khẩu',admMyPwOk:'Đã đổi mật khẩu.',admRemoved:'Đã bỏ quyền quản lý.',
+admShort:'Mật khẩu cần ít nhất 8 ký tự.',admBadLogin:'Tên đăng nhập chỉ gồm chữ không dấu, số, dấu chấm, gạch (3–30 ký tự), hoặc là một email.',admSelf:'Không thể tự bỏ quyền của chính mình.',
+admNoSql:'Chưa cài đặt chức năng này: mở Supabase > SQL Editor, dán file admin_accounts.sql rồi bấm Run.'});
+Object.assign(T.en,{loginName:'Username',admMgr:'👥 Managers',loginId:'Username or email',remember:'Keep me signed in on this device',
+admH:'Managers',admP:'Managers can approve photos and information and edit directly. Other relatives don’t need an account.',admMe:'you',admReset:'Reset password',admDel:'Remove',admDelSure:'Click again to remove',
+admAddH:'Add a manager',admName:'Display name',admNameEx:'e.g. Uncle Tom',admPass:'Password (pre-filled, you can change it)',admPassHint:'At least 8 characters. They can change it after signing in.',admAdd:'Add manager',
+admSend:'Send this to them (shown only once):',admCopy:'Copy',admCopied:'Copied ✓',
+admMsg:(n,url,u,pw)=>`Hi ${n}, here is your manager account for the Nguyễn Hữu family tree:\nSite: ${url}\n(Scroll to the bottom and click "Manage")\nUsername: ${u}`+(pw?`\nPassword: ${pw}`:'\nPassword: the existing password for this email'),
+admMyPw:'Change my password',admNewPw:'New password',admMyPwBtn:'Change password',admMyPwOk:'Password changed.',admRemoved:'Manager removed.',
+admShort:'The password needs at least 8 characters.',admBadLogin:'Usernames use plain letters, numbers, dots or dashes (3–30 characters), or an email.',admSelf:'You can’t remove yourself.',
+admNoSql:'Not set up yet: open Supabase > SQL Editor, paste admin_accounts.sql and press Run.'});
 Object.assign(T.vi,{fsOpen:'⛶ Toàn màn hình',fsClose:'✕ Thoát',fsFit:'Vừa màn hình'});
 Object.assign(T.en,{fsOpen:'⛶ Full screen',fsClose:'✕ Exit',fsFit:'Fit to screen'});
 Object.assign(T.vi,{kOrderBtn:'Sắp xếp thứ tự',kOrderH:n=>`Thứ tự các con của ${n}`,kOrderP:'Dùng ↑ ↓ để xếp từ con cả đến con út. Thứ tự này dùng trên cây gia phả và trong hồ sơ.',kUp:'Lên trên',kDown:'Xuống dưới',kSend:'Gửi để duyệt',cKidOrder:'Thứ tự con'});
@@ -1447,10 +1463,10 @@ requestAnimationFrame(()=>center('2.12.15',false));
 
 // ===== Supabase data layer =====
 Object.assign(T.vi,{notConfigured:'Trang chưa được nối với nơi lưu dữ liệu.',sentH:'Đã gửi!',sentP:'Cảm ơn bạn. Thông tin sẽ hiện lên trang sau khi người quản lý duyệt.',photoSentP:'Cảm ơn bạn. Ảnh sẽ hiện lên sau khi người quản lý duyệt; sau đó bạn có thể gắn tên người trong ảnh.',tagSent:'Đã gửi các tên vừa gắn. Chúng sẽ hiện cho mọi người sau khi người quản lý duyệt.',tagLocal:'Tên bạn gắn sẽ được gửi khi bấm “Xong gắn tên”.',
-admin:'Quản lý',adminH:'Đăng nhập quản lý',adminP:'Chỉ người quản lý trang cần đăng nhập để duyệt thông tin. Bà con không cần tài khoản.',email:'Email',password:'Mật khẩu',signin:'Đăng nhập',signout:'Đăng xuất',eLogin:'Sai email hoặc mật khẩu.',eNotAdmin:'Tài khoản này không phải người quản lý.',
+admin:'Quản lý',adminH:'Đăng nhập quản lý',adminP:'Chỉ người quản lý trang cần đăng nhập để duyệt thông tin. Bà con không cần tài khoản.',email:'Email',password:'Mật khẩu',signin:'Đăng nhập',signout:'Đăng xuất',eLogin:'Sai tên đăng nhập hoặc mật khẩu.',eNotAdmin:'Tài khoản này không phải người quản lý.',
 qH:'Chờ duyệt',qEmpty:'Không có gì chờ duyệt.',approve:'Duyệt',reject:'Từ chối',kProfile:'Thông tin liên lạc',kPerson:'Thêm người mới',kPhoto:'Ảnh mới',kTags:'Gắn tên trong ảnh',forP:'Cho',childOfP:'Con của',sentAt:'Gửi lúc',eAct:'Chưa thực hiện được, thử lại.',adminOn:'Bạn đang đăng nhập quản lý: thông tin bạn nhập được lưu ngay, không cần duyệt.'});
 Object.assign(T.en,{notConfigured:'This page is not connected to its data store yet.',sentH:'Sent!',sentP:'Thank you. Your information will appear once the page manager approves it.',photoSentP:'Thank you. The photo will appear once the page manager approves it; then you can tag the people in it.',tagSent:'Your tags were sent. Everyone will see them once the page manager approves them.',tagLocal:'Your tags are sent when you click “Done tagging”.',
-admin:'Manage',adminH:'Manager sign-in',adminP:'Only the page manager signs in, to approve submissions. Relatives don’t need an account.',email:'Email',password:'Password',signin:'Sign in',signout:'Sign out',eLogin:'Wrong email or password.',eNotAdmin:'This account is not a page manager.',
+admin:'Manage',adminH:'Manager sign-in',adminP:'Only the page manager signs in, to approve submissions. Relatives don’t need an account.',email:'Email',password:'Password',signin:'Sign in',signout:'Sign out',eLogin:'Wrong username or password.',eNotAdmin:'This account is not a page manager.',
 qH:'Waiting for approval',qEmpty:'Nothing is waiting.',approve:'Approve',reject:'Reject',kProfile:'Contact details',kPerson:'New person',kPhoto:'New photo',kTags:'Name tags',forP:'For',childOfP:'Child of',sentAt:'Sent',eAct:'Could not do that; try again.',adminOn:'You are signed in as manager: what you enter is saved at once, without approval.'});
 Object.assign(T.vi,{aiBtn:'Nhận diện khuôn mặt (AI)',aiLoading:'AI đang tìm khuôn mặt… Lần đầu cần tải khoảng 14 MB, xin chờ một chút.',aiNone:'AI không tìm thấy khuôn mặt nào trong ảnh này.',
 aiFound:(n,o)=>`AI tìm thấy ${n} khuôn mặt${o?`, ${o} người chưa gắn tên`:', tất cả đã có tên'}.`+(o?' Bấm vào khung nét đứt để gắn tên. Nếu AI đã học khuôn mặt đó, tên gợi ý sẽ hiện ở trên.':''),
@@ -1875,25 +1891,88 @@ qList.addEventListener('click',async e=>{
   await loadQueue();await loadAll();
  }catch(_){b.disabled=false;const pe=qList.querySelector(`[data-qerr="${CSS.escape(id)}"]`);if(pe)pe.textContent=t('eAct')}
 });
+// ---- đăng nhập bằng tên đăng nhập, ghi nhớ trên máy này
+const REMK='gp-remember',LOGIN_DOM='@gia-pha.local';
+const remembered=()=>{try{return localStorage.getItem(REMK)!=='0'}catch(_){return true}};
+const setRemember=v=>{try{localStorage.setItem(REMK,v?'1':'0')}catch(_){}};
+const authStore={
+ getItem:k=>{try{return localStorage.getItem(k)??sessionStorage.getItem(k)}catch(_){return null}},
+ setItem:(k,v)=>{try{if(remembered()){localStorage.setItem(k,v);sessionStorage.removeItem(k)}else{sessionStorage.setItem(k,v);localStorage.removeItem(k)}}catch(_){}},
+ removeItem:k=>{try{localStorage.removeItem(k);sessionStorage.removeItem(k)}catch(_){}}};
+const loginEmail=v=>{v=String(v||'').trim().toLowerCase();return v&&!v.includes('@')?v+LOGIN_DOM:v};
+const loginShow=e=>String(e||'').endsWith(LOGIN_DOM)?String(e).slice(0,-LOGIN_DOM.length):String(e||'');
+function randPass(){const a='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=new Uint32Array(10);crypto.getRandomValues(r);return [...r].map(x=>a[x%a.length]).join('')}
+// ---- quản lý người quản lý
+let ADM={list:null,err:'',msg:'',made:null,del:null};
+function admErr(e){const m=String(e&&(e.message||e.code)||'');
+ if(/gp_\w+|PGRST202|42883|schema cache/i.test(m+' '+(e&&e.code||'')))return t('admNoSql');
+ if(/short_password|least \d+ characters|weak/i.test(m))return t('admShort');
+ if(/bad_login/.test(m))return t('admBadLogin');
+ if(/self/.test(m))return t('admSelf');
+ return t('eAct')}
+async function admLoad(){const r=await SB.rpc('gp_list_admins');if(r.error){ADM.list=[];ADM.err=admErr(r.error)}else{ADM.list=r.data||[];ADM.err=''}}
+function admDraw(){
+ const L1=ADM.list;
+ let h=`${X()}<h3>${t('admH')}</h3><p class="muted">${t('admP')}</p>`;
+ if(ADM.err)h+=`<p class="err">${esc(ADM.err)}</p>`;
+ if(L1===null)h+=`<p class="muted">…</p>`;
+ else if(L1.length)h+=`<div class="admlist">${L1.map(a=>`<div class="admrow"><div><b>${esc(a.name||loginShow(a.login))}</b>${a.is_me?` <span class="muted">(${t('admMe')})</span>`:''}<br><small class="muted">${t('loginName')}: ${esc(loginShow(a.login))}</small></div><div class="acts" style="margin:0">${a.is_me?'':`<button class="btn sm" data-admpw="${esc(a.user_id)}">${t('admReset')}</button><button class="btn sm" data-admdel="${esc(a.user_id)}">${ADM.del===a.user_id?t('admDelSure'):t('admDel')}</button>`}</div></div>`).join('')}</div>`;
+ if(ADM.made)h+=`<div class="admmade"><p><b>${t('admSend')}</b></p><pre id="admtxt">${esc(ADM.made)}</pre><div class="acts" style="margin:6px 0 0"><button class="btn sm" data-admcopy="1">${t('admCopy')}</button></div></div>`;
+ if(ADM.msg)h+=`<p class="hint">${esc(ADM.msg)}</p>`;
+ h+=`<h4 style="margin:20px 0 8px">${t('admAddH')}</h4><form id="admf" novalidate autocomplete="off"><div class="fg"><label>${t('admName')}<input id="adm-n" placeholder="${esc(t('admNameEx'))}" autocomplete="off" maxlength="80"></label><label>${t('loginId')}<input id="adm-u" placeholder="tom" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="60"></label><label class="w">${t('admPass')}<input id="adm-p" type="text" autocomplete="new-password" spellcheck="false" value="${esc(randPass())}" maxlength="72"></label></div><p class="muted" style="margin:4px 0 0">${t('admPassHint')}</p><div class="acts"><button class="btn main" type="submit">${t('admAdd')}</button></div></form>`;
+ h+=`<h4 style="margin:22px 0 8px">${t('admMyPw')}</h4><form id="admmy" novalidate><div class="fg"><input type="text" autocomplete="username" value="${esc(ADM.me||'')}" hidden><label class="w">${t('admNewPw')}<input id="adm-my" type="password" autocomplete="new-password" maxlength="72"></label></div><div class="acts"><button class="btn" type="submit">${t('admMyPwBtn')}</button></div></form>`;
+ body.innerHTML=h;if(!dlg.open)dlg.showModal();
+ document.getElementById('admf').onsubmit=async e=>{e.preventDefault();const b=e.submitter||e.target.querySelector('[type=submit]');
+  const nm=val('adm-n'),u=val('adm-u').toLowerCase(),pw=document.getElementById('adm-p').value;
+  if(!u.includes('@')&&!/^[a-z0-9._-]{3,30}$/.test(u)){ADM.msg='';ADM.err=t('admBadLogin');admDraw();return}
+  if(pw.length<8){ADM.err=t('admShort');admDraw();return}
+  b.disabled=true;const r=await SB.rpc('gp_add_admin',{p_login:u,p_password:pw,p_name:nm});
+  if(r.error){ADM.err=admErr(r.error);ADM.made=null}else{ADM.err='';ADM.msg='';ADM.made=T[L].admMsg(nm||u,location.origin+location.pathname,u,u.includes('@')?'':pw);await admLoad()}
+  admDraw()};
+ document.getElementById('admmy').onsubmit=async e=>{e.preventDefault();const pw=document.getElementById('adm-my').value;
+  if(pw.length<8){ADM.err=t('admShort');admDraw();return}
+  const r=await SB.auth.updateUser({password:pw});ADM.made=null;if(r.error){ADM.err=admErr(r.error);ADM.msg=''}else{ADM.err='';ADM.msg=t('admMyPwOk')}admDraw()};
+}
+async function openAdmins(){if(!isAdmin)return;ADM={list:null,err:'',msg:'',made:null,del:null,me:''};
+ try{const {data}=await SB.auth.getSession();ADM.me=data&&data.session?loginShow(data.session.user.email):''}catch(_){}
+ admDraw();await admLoad();admDraw()}
+document.getElementById('admMgr').onclick=openAdmins;
+body.addEventListener('click',async e=>{
+ const cp=e.target.closest('[data-admcopy]');if(cp){const tx=document.getElementById('admtxt');try{await navigator.clipboard.writeText(tx.textContent);cp.textContent=t('admCopied')}catch(_){const r=document.createRange();r.selectNodeContents(tx);const s2=getSelection();s2.removeAllRanges();s2.addRange(r)}return}
+ const pw=e.target.closest('[data-admpw]');if(pw){const id=pw.dataset.admpw,a=(ADM.list||[]).find(x=>x.user_id===id);if(!a)return;pw.disabled=true;const np=randPass();
+  const r=await SB.rpc('gp_set_admin_password',{p_user:id,p_password:np});
+  if(r.error){ADM.err=admErr(r.error);ADM.made=null}else{ADM.err='';ADM.msg='';ADM.made=T[L].admMsg(a.name||loginShow(a.login),location.origin+location.pathname,loginShow(a.login),np)}admDraw();return}
+ const dl=e.target.closest('[data-admdel]');if(dl){const id=dl.dataset.admdel;if(ADM.del!==id){ADM.del=id;admDraw();return}
+  dl.disabled=true;const r=await SB.rpc('gp_remove_admin',{p_user:id});ADM.del=null;ADM.made=null;
+  if(r.error)ADM.err=admErr(r.error);else{ADM.err='';ADM.msg=t('admRemoved');await admLoad()}admDraw();return}
+});
 function adminLogin(){
  if(isAdmin){qSec.scrollIntoView({behavior:'smooth'});return}
- body.innerHTML=`${X()}<h3>${t('adminH')}</h3><p class="muted">${t('adminP')}</p><form id="lf" novalidate><div class="fg"><label class="w">${t('email')}<input id="l-email" type="email" autocomplete="username"></label><label class="w">${t('password')}<input id="l-pass" type="password" autocomplete="current-password"></label></div><div class="err" id="lerr"></div><div class="acts"><button class="btn main" type="submit">${t('signin')}</button></div></form>`;
+ body.innerHTML=`${X()}<h3>${t('adminH')}</h3><p class="muted">${t('adminP')}</p><form id="lf" novalidate><div class="fg"><label class="w">${t('loginId')}<input id="l-email" type="text" autocomplete="username" autocapitalize="none" spellcheck="false"></label><label class="w">${t('password')}<input id="l-pass" type="password" autocomplete="current-password"></label><label class="w ck"><input id="l-rem" type="checkbox" ${remembered()?'checked':''}> ${t('remember')}</label></div><div class="err" id="lerr"></div><div class="acts"><button class="btn main" type="submit">${t('signin')}</button></div></form>`;
  if(!dlg.open)dlg.showModal();
  document.getElementById('lf').onsubmit=async e=>{e.preventDefault();const err=document.getElementById('lerr');err.textContent='';
   if(!SB){err.textContent=t('notConfigured');return}
-  const {error}=await SB.auth.signInWithPassword({email:val('l-email'),password:document.getElementById('l-pass').value});
+  setRemember(document.getElementById('l-rem').checked);
+  const {error}=await SB.auth.signInWithPassword({email:loginEmail(val('l-email')),password:document.getElementById('l-pass').value});
   if(error){err.textContent=t('eLogin');return}
   await checkAdmin();if(!isAdmin){await SB.auth.signOut();err.textContent=t('eNotAdmin');return}
   close();qSec.scrollIntoView({behavior:'smooth'})};
 }
 document.getElementById('adminBtn').onclick=adminLogin;
 document.getElementById('signOut').onclick=async()=>{await SB.auth.signOut();isAdmin=false;canAdmin=false;qSec.hidden=true;renderGal();if(sel&&P[sel])showPanel(sel)};
+document.head.insertAdjacentHTML('beforeend',`<style>
+label.ck{display:flex;align-items:center;gap:8px;font-weight:500}label.ck input{width:20px;height:20px;margin:0}
+.admlist{border:1px solid var(--line);border-radius:12px;margin:10px 0 4px}
+.admrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px;border-top:1px solid var(--line);flex-wrap:wrap}.admrow:first-child{border-top:0}
+.admmade{background:var(--soft);border-radius:12px;padding:12px 14px;margin:14px 0}.admmade p{margin:0 0 6px}
+.admmade pre{white-space:pre-wrap;font:600 15px/1.5 ui-monospace,Consolas,monospace;margin:0;user-select:all}
+</style>`);
 pvd.addEventListener('cancel',()=>{if(DRAFTS.length)setTimeout(finishDrafts,0)});
 pvd.addEventListener('close',()=>{if(DRAFTS.length&&!finishing)finishDrafts();if(pv.dirty&&!isAdmin){const ph=photoById(pv.id);pv.dirty=false;if(ph)submit('tags',ph.id,{tags:ph.tags}).catch(()=>{})}});
 
 (async()=>{
  if(!/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(CFG.url||'')||!/^[A-Za-z0-9._-]{20,}$/.test(CFG.key||'')||!window.supabase){dbState='notConfigured';renderDir();renderGal();return}
- SB=window.supabase.createClient(CFG.url,CFG.key);db=SB;canWrite=true;assetsNS=true;
+ SB=window.supabase.createClient(CFG.url,CFG.key,{auth:{storage:authStore,persistSession:true,autoRefreshToken:true}});db=SB;canWrite=true;assetsNS=true;
  try{await checkAdmin()}catch(_){}
  try{await loadAll()}catch(_){dbState='failed';renderDir();renderGal()}
 })();
