@@ -390,6 +390,7 @@ dialog.prd{width:min(900px,calc(100vw - 24px))}
  <div class="wrap">
   <div class="tools" style="justify-content:space-between"><h2 id="qh"></h2><span class="acts" style="margin:0"><button class="btn" id="admMgr" data-i="admMgr"></button><button class="btn" id="signOut" data-i="signout"></button></span></div>
   <p class="muted" id="adminNote"></p>
+  <div class="admbox" id="admBox" hidden></div>
   <div class="acts" style="margin:0 0 16px"><button class="btn" id="aiTrain" data-i="aiTrain"></button></div>
   <p class="muted aistat" id="aiStat"></p>
   <div class="acts" style="margin:14px 0 0"><button class="btn" id="dupScan" data-i="dupScan"></button></div>
@@ -745,7 +746,7 @@ const ROOTS=[['b1','Nguyễn Bặc',1],['b11','Nguyễn Trãi',11],['b18','Nguy�
 let L='vi';
 try{const s=localStorage.getItem('gp-lang');if(s==='en'||s==='vi')L=s}catch(_){}
 const t=k=>T[L][k]??T.vi[k];
-Object.assign(T.vi,{loginName:'Tên đăng nhập',admMgr:'👥 Người quản lý',loginId:'Tên đăng nhập hoặc email',remember:'Ghi nhớ đăng nhập trên máy này',
+Object.assign(T.vi,{admManage:'Thêm / quản lý',loginName:'Tên đăng nhập',admMgr:'👥 Người quản lý',loginId:'Tên đăng nhập hoặc email',remember:'Ghi nhớ đăng nhập trên máy này',
 admH:'Người quản lý',admP:'Người quản lý được duyệt ảnh và thông tin, và sửa trực tiếp. Bà con khác không cần tài khoản.',admMe:'bạn',admReset:'Đặt lại mật khẩu',admDel:'Bỏ quyền',admDelSure:'Bấm lần nữa để bỏ',
 admAddH:'Thêm người quản lý',admName:'Tên hiển thị',admNameEx:'vd: Chú Tom',admPass:'Mật khẩu (đã tạo sẵn, có thể đổi)',admPassHint:'Ít nhất 8 ký tự. Người đó có thể tự đổi mật khẩu sau khi đăng nhập.',admAdd:'Thêm người quản lý',
 admSend:'Gửi thông tin này cho người đó (chỉ hiện một lần):',admCopy:'Sao chép',admCopied:'Đã sao chép ✓',
@@ -753,7 +754,7 @@ admMsg:(n,url,u,pw)=>`${n} ơi, đây là tài khoản quản lý trang Gia ph�
 admMyPw:'Đổi mật khẩu của tôi',admNewPw:'Mật khẩu mới',admMyPwBtn:'Đổi mật khẩu',admMyPwOk:'Đã đổi mật khẩu.',admRemoved:'Đã bỏ quyền quản lý.',
 admShort:'Mật khẩu cần ít nhất 8 ký tự.',admBadLogin:'Tên đăng nhập chỉ gồm chữ không dấu, số, dấu chấm, gạch (3–30 ký tự), hoặc là một email.',admSelf:'Không thể tự bỏ quyền của chính mình.',
 admNoSql:'Chưa cài đặt chức năng này: mở Supabase > SQL Editor, dán file admin_accounts.sql rồi bấm Run.'});
-Object.assign(T.en,{loginName:'Username',admMgr:'👥 Managers',loginId:'Username or email',remember:'Keep me signed in on this device',
+Object.assign(T.en,{admManage:'Add / manage',loginName:'Username',admMgr:'👥 Managers',loginId:'Username or email',remember:'Keep me signed in on this device',
 admH:'Managers',admP:'Managers can approve photos and information and edit directly. Other relatives don’t need an account.',admMe:'you',admReset:'Reset password',admDel:'Remove',admDelSure:'Click again to remove',
 admAddH:'Add a manager',admName:'Display name',admNameEx:'e.g. Uncle Tom',admPass:'Password (pre-filled, you can change it)',admPassHint:'At least 8 characters. They can change it after signing in.',admAdd:'Add manager',
 admSend:'Send this to them (shown only once):',admCopy:'Copy',admCopied:'Copied ✓',
@@ -1841,7 +1842,7 @@ const qSec=document.getElementById('duyet'),qList=document.getElementById('qlist
 async function checkAdmin(){
  const {data}=await SB.auth.getSession();const u=data&&data.session&&data.session.user;isAdmin=false;
  if(u){const r=await SB.from('admins').select('user_id').eq('user_id',u.id);isAdmin=!!(r.data&&r.data.length)}
- canAdmin=isAdmin;qSec.hidden=!isAdmin;if(isAdmin){loadQueue();aiStatus()}renderGal();if(sel&&P[sel])showPanel(sel);if(prd.open)drawProfile();
+ canAdmin=isAdmin;qSec.hidden=!isAdmin;if(isAdmin){loadQueue();aiStatus();loadAdmBox()}renderGal();if(sel&&P[sel])showPanel(sel);if(prd.open)drawProfile();
 }
 async function loadQueue(){
  const {data,error}=await SB.from('submissions').select('*').order('created_at',{ascending:true});
@@ -1910,7 +1911,12 @@ function admErr(e){const m=String(e&&(e.message||e.code)||'');
  if(/bad_login/.test(m))return t('admBadLogin');
  if(/self/.test(m))return t('admSelf');
  return t('eAct')}
-async function admLoad(){const r=await SB.rpc('gp_list_admins');if(r.error){ADM.list=[];ADM.err=admErr(r.error)}else{ADM.list=r.data||[];ADM.err=''}}
+async function admLoad(){const r=await SB.rpc('gp_list_admins');if(r.error){ADM.list=[];ADM.err=admErr(r.error)}else{ADM.list=r.data||[];ADM.err=''}drawAdmBox(r.error?null:ADM.list,r.error)}
+function drawAdmBox(list,err){const bx=document.getElementById('admBox');if(!bx)return;bx.hidden=false;
+ if(err||!list){bx.innerHTML=`<div class="admboxh"><b>${t('admH')}</b><button class="btn sm" data-admopen="1">${t('admManage')}</button></div><p class="muted" style="margin:6px 0 0">${esc(err?admErr(err):'…')}</p>`;return}
+ bx.innerHTML=`<div class="admboxh"><b>${t('admH')} (${list.length})</b><button class="btn sm" data-admopen="1">${t('admManage')}</button></div><div class="admchips">${list.map(a=>`<span class="admchip"><span class="admini" aria-hidden="true">${esc((a.name||loginShow(a.login)||'?').trim().split(/\s+/).pop().charAt(0).toUpperCase())}</span><span><b>${esc(a.name||loginShow(a.login))}</b>${a.is_me?` <span class="muted">(${t('admMe')})</span>`:''}<br><small class="muted">${esc(loginShow(a.login))}</small></span></span>`).join('')}</div>`}
+async function loadAdmBox(){try{const r=await SB.rpc('gp_list_admins');drawAdmBox(r.error?null:(r.data||[]),r.error)}catch(e){drawAdmBox(null,e)}}
+document.addEventListener('click',e=>{if(e.target.closest('[data-admopen]'))openAdmins()});
 function admDraw(){
  const L1=ADM.list;
  let h=`${X()}<h3>${t('admH')}</h3><p class="muted">${t('admP')}</p>`;
@@ -1964,6 +1970,11 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 label.ck{display:flex;align-items:center;gap:8px;font-weight:500}label.ck input{width:20px;height:20px;margin:0}
 .admlist{border:1px solid var(--line);border-radius:12px;margin:10px 0 4px}
 .admrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px;border-top:1px solid var(--line);flex-wrap:wrap}.admrow:first-child{border-top:0}
+.admbox{border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:0 0 18px}
+.admboxh{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.admchips{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.admchip{display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:999px;padding:5px 14px 5px 5px;line-height:1.2;font-size:14px}
+.admini{width:32px;height:32px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:700;flex:none}
 .admmade{background:var(--soft);border-radius:12px;padding:12px 14px;margin:14px 0}.admmade p{margin:0 0 6px}
 .admmade pre{white-space:pre-wrap;font:600 15px/1.5 ui-monospace,Consolas,monospace;margin:0;user-select:all}
 </style>`);
