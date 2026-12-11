@@ -752,16 +752,14 @@ admAddH:'Thêm người quản lý',admName:'Tên hiển thị',admNameEx:'vd: C
 admSend:'Gửi thông tin này cho người đó (chỉ hiện một lần):',admCopy:'Sao chép',admCopied:'Đã sao chép ✓',
 admMsg:(n,url,u,pw)=>`${n} ơi, đây là tài khoản quản lý trang Gia phả Nguyễn Hữu:\nTrang: ${url}\n(Kéo xuống cuối trang, bấm "Quản lý")\nTên đăng nhập: ${u}`+(pw?`\nMật khẩu: ${pw}`:'\nMật khẩu: dùng mật khẩu hiện có của email này'),
 admMyPw:'Đổi mật khẩu của tôi',admNewPw:'Mật khẩu mới',admMyPwBtn:'Đổi mật khẩu',admMyPwOk:'Đã đổi mật khẩu.',admRemoved:'Đã bỏ quyền quản lý.',
-admShort:'Mật khẩu cần ít nhất 8 ký tự.',admBadLogin:'Tên đăng nhập chỉ gồm chữ không dấu, số, dấu chấm, gạch (3–30 ký tự), hoặc là một email.',admSelf:'Không thể tự bỏ quyền của chính mình.',
-admNoSql:'Chưa cài đặt chức năng này: mở Supabase > SQL Editor, dán file admin_accounts.sql rồi bấm Run.'});
+admShort:'Mật khẩu cần ít nhất 8 ký tự.',admBadLogin:'Tên đăng nhập chỉ gồm chữ không dấu, số, dấu chấm, gạch (3–30 ký tự), hoặc là một email.',admSelf:'Không thể tự bỏ quyền của chính mình.'});
 Object.assign(T.en,{admManage:'Add / manage',loginName:'Username',admMgr:'👥 Managers',loginId:'Username or email',remember:'Keep me signed in on this device',
 admH:'Managers',admP:'Managers can approve photos and information and edit directly. Other relatives don’t need an account.',admMe:'you',admReset:'Reset password',admDel:'Remove',admDelSure:'Click again to remove',
 admAddH:'Add a manager',admName:'Display name',admNameEx:'e.g. Uncle Tom',admPass:'Password (pre-filled, you can change it)',admPassHint:'At least 8 characters. They can change it after signing in.',admAdd:'Add manager',
 admSend:'Send this to them (shown only once):',admCopy:'Copy',admCopied:'Copied ✓',
 admMsg:(n,url,u,pw)=>`Hi ${n}, here is your manager account for the Nguyễn Hữu family tree:\nSite: ${url}\n(Scroll to the bottom and click "Manage")\nUsername: ${u}`+(pw?`\nPassword: ${pw}`:'\nPassword: the existing password for this email'),
 admMyPw:'Change my password',admNewPw:'New password',admMyPwBtn:'Change password',admMyPwOk:'Password changed.',admRemoved:'Manager removed.',
-admShort:'The password needs at least 8 characters.',admBadLogin:'Usernames use plain letters, numbers, dots or dashes (3–30 characters), or an email.',admSelf:'You can’t remove yourself.',
-admNoSql:'Not set up yet: open Supabase > SQL Editor, paste admin_accounts.sql and press Run.'});
+admShort:'The password needs at least 8 characters.',admBadLogin:'Usernames use plain letters, numbers, dots or dashes (3–30 characters), or an email.',admSelf:'You can’t remove yourself.'});
 Object.assign(T.vi,{fsOpen:'⛶ Toàn màn hình',fsClose:'✕ Thoát',fsFit:'Vừa màn hình'});
 Object.assign(T.en,{fsOpen:'⛶ Full screen',fsClose:'✕ Exit',fsFit:'Fit to screen'});
 Object.assign(T.vi,{kOrderBtn:'Sắp xếp thứ tự',kOrderH:n=>`Thứ tự các con của ${n}`,kOrderP:'Dùng ↑ ↓ để xếp từ con cả đến con út. Thứ tự này dùng trên cây gia phả và trong hồ sơ.',kUp:'Lên trên',kDown:'Xuống dưới',kSend:'Gửi để duyệt',cKidOrder:'Thứ tự con'});
@@ -1906,16 +1904,17 @@ function randPass(){const a='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ2345
 // ---- quản lý người quản lý
 let ADM={list:null,err:'',msg:'',made:null,del:null};
 function admErr(e){const m=String(e&&(e.message||e.code)||'');
- if(/gp_\w+|PGRST202|42883|schema cache/i.test(m+' '+(e&&e.code||'')))return t('admNoSql');
+ 
  if(/short_password|least \d+ characters|weak/i.test(m))return t('admShort');
  if(/bad_login/.test(m))return t('admBadLogin');
  if(/self/.test(m))return t('admSelf');
  return t('eAct')}
-async function admLoad(){const r=await SB.rpc('gp_list_admins');if(r.error){ADM.list=[];ADM.err=admErr(r.error)}else{ADM.list=r.data||[];ADM.err=''}drawAdmBox(r.error?null:ADM.list,r.error)}
+async function meOnly(){try{const {data}=await SB.auth.getSession();const u=data&&data.session&&data.session.user;return u?[{user_id:u.id,login:u.email,name:(u.user_metadata&&u.user_metadata.name)||'',is_me:true}]:[]}catch(_){return[]}}
+async function admLoad(){const r=await SB.rpc('gp_list_admins');ADM.err='';ADM.list=r.error?await meOnly():(r.data||[]);drawAdmBox(ADM.list)}
 function drawAdmBox(list,err){const bx=document.getElementById('admBox');if(!bx)return;bx.hidden=false;
  if(err||!list){bx.innerHTML=`<div class="admboxh"><b>${t('admH')}</b><button class="btn sm" data-admopen="1">${t('admManage')}</button></div><p class="muted" style="margin:6px 0 0">${esc(err?admErr(err):'…')}</p>`;return}
  bx.innerHTML=`<div class="admboxh"><b>${t('admH')} (${list.length})</b><button class="btn sm" data-admopen="1">${t('admManage')}</button></div><div class="admchips">${list.map(a=>`<span class="admchip"><span class="admini" aria-hidden="true">${esc((a.name||loginShow(a.login)||'?').trim().split(/\s+/).pop().charAt(0).toUpperCase())}</span><span><b>${esc(a.name||loginShow(a.login))}</b>${a.is_me?` <span class="muted">(${t('admMe')})</span>`:''}<br><small class="muted">${esc(loginShow(a.login))}</small></span></span>`).join('')}</div>`}
-async function loadAdmBox(){try{const r=await SB.rpc('gp_list_admins');drawAdmBox(r.error?null:(r.data||[]),r.error)}catch(e){drawAdmBox(null,e)}}
+async function loadAdmBox(){let l;try{const r=await SB.rpc('gp_list_admins');l=r.error?null:(r.data||[])}catch(_){}drawAdmBox(l||await meOnly())}
 document.addEventListener('click',e=>{if(e.target.closest('[data-admopen]'))openAdmins()});
 function admDraw(){
  const L1=ADM.list;
